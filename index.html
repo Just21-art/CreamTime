@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>CreamTime v1.1</title>
+<title>CreamTime v1.2.10</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { overflow:hidden; background:#000; font-family:Arial,sans-serif; touch-action:none; }
   canvas { display:block; }
   #menu { position:fixed; top:0; left:0; width:100%; height:100%; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; color:white; overflow:hidden; }
-  .menu-right { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background-image: url('https://i.ibb.co/x8sDz1pF/In-Shot-20261113-221106131.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0.6; }
+  .menu-right { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background-image: url('https://i.ibb.co/x8sDz1pF/In-Shot-20261113-221106131.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0.45; filter: brightness(0.5) contrast(1.3); }
   .menu-left { z-index: 2; display:flex; flex-direction:column; align-items:center; justify-content:center; width: 100%; }
-  .game-title { font-size: 52px; color:#ff3333; letter-spacing:4px; text-shadow:0 0 20px rgba(255,51,51,1), 0 0 40px rgba(255,0,0,0.5); margin-bottom:5px; text-align: center; background: rgba(0,0,0,0.6); padding: 10px 30px; border-radius: 10px; }
-  .game-subtitle { color:#fff; font-size:18px; letter-spacing:2px; margin-bottom:40px; text-align: center; background: rgba(0,0,0,0.6); padding: 5px 15px; border-radius: 5px; text-shadow: 1px 1px 3px #000; }
+  .game-title { font-size: 52px; color:#ff3333; letter-spacing:4px; text-shadow:0 0 20px rgba(255,51,51,1), 0 0 40px rgba(255,0,0,0.5); margin-bottom:5px; text-align: center; background: rgba(0,0,0,0.75); padding: 10px 30px; border-radius: 10px; }
+  .game-subtitle { color:#fff; font-size:18px; letter-spacing:2px; margin-bottom:40px; text-align: center; background: rgba(0,0,0,0.75); padding: 5px 15px; border-radius: 5px; text-shadow: 1px 1px 3px #000; }
   .btn { padding:15px; font-size:20px; border:2px solid #ff3333; background:rgba(20,20,20,0.8); color:white; border-radius:10px; font-weight:bold; cursor:pointer; width:80%; max-width:300px; margin-bottom:15px; transition: 0.2s; backdrop-filter: blur(5px); }
   .btn:active { transform:scale(0.95); background:#ff3333; color:#000; }
   .btn-cam { border-color:#00ff00; background:rgba(20,20,20,0.8); }
@@ -34,6 +34,8 @@
   #modal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); display:none; align-items:center; justify-content:center; z-index:50; flex-direction:column; }
   .paper { background:#e8d5a5; color:#222; padding:25px; border-radius:5px; max-width:80%; font-family:monospace; font-size:16px; }
   #win { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:100; color:#fff; }
+  #vignette { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:5; background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%); display:none; }
+  #dangerOverlay { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:6; background: radial-gradient(ellipse at center, transparent 30%, rgba(180,0,0,0.4) 100%); opacity:0; transition: opacity 0.3s; }
 </style>
 </head>
 <body>
@@ -47,78 +49,140 @@
     <button class="btn btn-cam" id="camBtn">🎥 СВОБОДНЫЙ ПОЛЕТ</button>
   </div>
   <div class="footer-text">2026</div>
-  <div class="version">v1.1</div>
+  <div class="version">v1.2.10</div>
 </div>
 
 <div id="pauseScreen" class="screen hidden"><h1 style="color:#ffaa00; margin-bottom:30px;">ПАУЗА</h1><button class="btn" id="resumeBtn">▶ ПРОДОЛЖИТЬ</button><button class="btn" id="exitBtn">🏠 В МЕНЮ</button></div>
-<div id="hud">Глава 1: Заброшенная фабрика</div><div id="task">Предохранители: 0/3</div><button id="pauseBtn">⏸</button><div id="look"></div>
+<div id="hud">Глава 1: Заброшенная фабрика</div><div id="task">Найди перчатку</div><button id="pauseBtn">⏸</button><div id="look"></div>
 <div id="joy"><div class="jbtn jup" data-dir="up">▲</div><div class="jbtn jdown" data-dir="down">▼</div><div class="jbtn jleft" data-dir="left">◀</div><div class="jbtn jright" data-dir="right">▶</div></div>
 <div id="runBtn">БЕГ</div><button id="actBtn">ДЕЙСТВИЕ</button>
 <div id="modal"><div class="paper"><h3>ЗАПИСКА</h3><p>Найди 3 предохранителя, чтобы открыть дверь. Эксперимент 888 уже ждёт тебя...</p></div><button id="closeMod" style="margin-top:20px; padding:10px 20px; background:#ff3333; color:#fff; border:none; border-radius:5px;">ЗАКРЫТЬ</button></div>
 <div id="win"><h1 style="color:#ffaa00; font-size:32px; margin-bottom:10px; text-shadow: 0 0 10px #ffaa00;">ГЛАВА 1 ПРОЙДЕНА!</h1><div style="text-align:center; color:#ccc; font-size:14px; margin-bottom:25px; line-height:1.6;"><p style="color:#fff; font-weight:bold; font-size:16px;">Создал: Just21-art</p><p>Разработка велась с 25.10.2026 до 23.11.2026</p><p style="margin-top:10px; max-width:300px; margin-left:auto; margin-right:auto;">На эту игру было потрачено много сил, поэтому поддержите меня, подпишитесь на мои соцсети, они указаны в меню профиля.</p></div><h2 style="color:#ff3333; font-size:24px; margin-bottom:20px; text-shadow: 0 0 10px #ff3333;">Глава 2: Скоро</h2><button onclick="location.reload()" style="padding:12px 40px; background:#ffaa00; border:none; font-weight:bold; border-radius:10px; font-size:18px; cursor:pointer;">В МЕНЮ</button><p style="position:absolute; bottom:20px; color:#555; font-size:12px; letter-spacing:2px;">2026</p></div>
+<div id="vignette"></div>
+<div id="dangerOverlay"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  var scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0a15); scene.fog = new THREE.Fog(0x0a0a15, 20, 90); 
+  var scene = new THREE.Scene(); 
+  scene.background = new THREE.Color(0x0a0a15); 
+  scene.fog = new THREE.Fog(0x0a0a15, 12, 75); 
   var camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000); camera.position.set(0, 1.6, 10); camera.rotation.order = 'YXZ';
-  var renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth, window.innerHeight); document.body.appendChild(renderer.domElement);
+  var renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(window.innerWidth, window.innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement);
   
-  var moonLight = new THREE.AmbientLight(0x444466, 0.6); scene.add(moonLight);
-  var lampLight = new THREE.PointLight(0xffaa00, 2, 15); lampLight.position.set(0, 4, 2); scene.add(lampLight);
-  var light1 = new THREE.PointLight(0xffaa00, 1.5, 25); light1.position.set(0, 4, -20); scene.add(light1);
-  var light2 = new THREE.PointLight(0xff0000, 2, 25); light2.position.set(0, 4, -50); scene.add(light2);
-  var light3 = new THREE.PointLight(0xffffff, 1.5, 25); light3.position.set(0, 4, -75); scene.add(light3);
-  var light4 = new THREE.PointLight(0xff0000, 2, 30); light4.position.set(0, 4, -130); scene.add(light4); 
+  // ОСВЕЩЕНИЕ — СВЕТЛЕЕ ДЛЯ 1 ГЛАВЫ
+  var moonLight = new THREE.AmbientLight(0x3a3a55, 0.5); scene.add(moonLight);
+  var lampLight = new THREE.PointLight(0xffaa00, 2.0, 18); lampLight.position.set(0, 4, 2); lampLight.castShadow = true; scene.add(lampLight);
+  var light1 = new THREE.PointLight(0xffaa00, 1.5, 28); light1.position.set(0, 4, -20); light1.castShadow = true; scene.add(light1);
+  var light2 = new THREE.PointLight(0xff4444, 1.8, 30); light2.position.set(0, 4, -50); scene.add(light2);
+  var light3 = new THREE.PointLight(0xcccccc, 1.2, 30); light3.position.set(0, 4, -75); scene.add(light3);
+  var light4 = new THREE.PointLight(0xff4444, 2.0, 35); light4.position.set(0, 4, -130); scene.add(light4); 
+  var light5 = new THREE.PointLight(0xff8833, 1.0, 22); light5.position.set(-4, 3, -85); scene.add(light5);
+  var light6 = new THREE.PointLight(0xff8833, 1.0, 22); light6.position.set(4, 3, -85); scene.add(light6);
+  var hallLight1 = new THREE.PointLight(0x886644, 0.8, 22); hallLight1.position.set(0, 4, -110); scene.add(hallLight1);
+  var hallLight2 = new THREE.PointLight(0x886644, 0.8, 22); hallLight2.position.set(0, 4, -142); scene.add(hallLight2);
 
-  // ПЕРЧАТКА
-  var gloveGroup = new THREE.Group(); var gloveMat = new THREE.MeshStandardMaterial({color: 0xffcc00, roughness: 0.5, emissive: 0x332200});
-  gloveGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.4), gloveMat));
-  for(let i=0; i<4; i++) { var f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.35, 0.12), gloveMat); f.position.set(-0.18 + i*0.12, 0.45, 0.08); gloveGroup.add(f); }
-  var th = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.12), gloveMat); th.position.set(0.33, 0.2, 0.08); th.rotation.z = -0.5; gloveGroup.add(th);
-  gloveGroup.position.set(-0.4, -0.2, -0.6); gloveGroup.rotation.y = 0.3; camera.add(gloveGroup); var gloveExt = false; var gloveAnim = 0;
+  // ПЕРЧАТКА НА РУКЕ (СКРЫТА ДО ПОДБОРА)
+  var gloveGroup = new THREE.Group(); 
+  var gloveMat = new THREE.MeshStandardMaterial({color: 0xffcc00, roughness: 0.5, emissive: 0x443300, emissiveIntensity: 0.3});
+  gloveGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.3, 0.18), gloveMat));
+  for(let i=0; i<4; i++) { var f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.05), gloveMat); f.position.set(-0.08 + i*0.055, 0.2, 0.04); gloveGroup.add(f); }
+  var th = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.05), gloveMat); th.position.set(0.14, 0.1, 0.04); th.rotation.z = -0.5; gloveGroup.add(th);
+  gloveGroup.position.set(-0.25, -0.35, -0.45); 
+  gloveGroup.rotation.y = 0.3; 
+  gloveGroup.scale.set(0.8, 0.8, 0.8);
+  gloveGroup.visible = false;
+  camera.add(gloveGroup); 
+  var gloveExt = false; var gloveAnim = 0;
+  var gloveTaken = false;
+  scene.add(camera);
 
-  // ТЕКСТУРЫ
-  var cF = document.createElement('canvas'); cF.width = 128; cF.height = 128; var cxF = cF.getContext('2d'); cxF.fillStyle = '#222'; cxF.fillRect(0,0,128,128); cxF.strokeStyle='#111'; cxF.lineWidth=4; cxF.strokeRect(0,0,128,128);
-  var tF = new THREE.CanvasTexture(cF); tF.wrapS=tF.wrapT=THREE.RepeatWrapping; tF.repeat.set(10,40);
-  var cW = document.createElement('canvas'); cW.width = 128; cW.height = 128; var cxW = cW.getContext('2d'); cxW.fillStyle = '#2a2a2a'; cxW.fillRect(0,0,128,128);
-  for(var i=0;i<100;i++){cxW.fillStyle=Math.random()>0.5?'#222':'#333'; cxW.fillRect(Math.random()*128, Math.random()*128, 2,2);}
-  var tW = new THREE.CanvasTexture(cW); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.repeat.set(10,5);
-  var cB = document.createElement('canvas'); cB.width = 128; cB.height = 128; var cxB = cB.getContext('2d'); cxB.fillStyle = '#1a0a0a'; cxB.fillRect(0,0,128,128); cxB.fillStyle='#2b1111';
-  for(let i=0;i<20;i++){for(let j=0;j<20;j++){if(Math.random()>0.2)cxB.fillRect(i*7,j*7,6,6);}}
+  // ТЕКСТУРЫ — НЕМНОГО СВЕТЛЕЕ
+  var cF = document.createElement('canvas'); cF.width = 256; cF.height = 256; var cxF = cF.getContext('2d'); 
+  cxF.fillStyle = '#1a1a1a'; cxF.fillRect(0,0,256,256);
+  for(var i=0;i<500;i++){cxF.fillStyle='rgba('+(Math.random()*50)+','+(Math.random()*50)+','+(Math.random()*50)+','+(Math.random()*0.6)+')'; cxF.fillRect(Math.random()*256, Math.random()*256, Math.random()*6+1, Math.random()*6+1);}
+  cxF.strokeStyle='#000'; cxF.lineWidth=3;
+  for(var i=0;i<12;i++){cxF.beginPath(); cxF.moveTo(Math.random()*256, Math.random()*256); cxF.lineTo(Math.random()*256, Math.random()*256); cxF.stroke();}
+  for(var i=0;i<40;i++){cxF.fillStyle='rgba(40,20,10,'+(Math.random()*0.5)+')'; cxF.beginPath(); cxF.arc(Math.random()*256, Math.random()*256, Math.random()*18+3, 0, Math.PI*2); cxF.fill();}
+  var tF = new THREE.CanvasTexture(cF); tF.wrapS=tF.wrapT=THREE.RepeatWrapping; tF.repeat.set(8,30);
+
+  var cW = document.createElement('canvas'); cW.width = 256; cW.height = 256; var cxW = cW.getContext('2d'); 
+  cxW.fillStyle = '#1a1a1a'; cxW.fillRect(0,0,256,256);
+  var brickH=16, brickW=32;
+  for(var row=0; row<16; row++){
+    for(var col=0; col<9; col++){
+      var offX = (row%2)*brickW/2;
+      var shade = 35 + Math.random()*30;
+      cxW.fillStyle = 'rgb('+shade+','+(shade-5)+','+(shade-8)+')';
+      cxW.fillRect(col*brickW+offX, row*brickH, brickW-2, brickH-2);
+    }
+  }
+  for(var i=0;i<80;i++){cxW.fillStyle='rgba(25,45,25,'+(Math.random()*0.4)+')'; cxW.beginPath(); cxW.arc(Math.random()*256, Math.random()*256, Math.random()*20+5, 0, Math.PI*2); cxW.fill();}
+  for(var i=0;i<40;i++){cxW.fillStyle='rgba(60,30,15,'+(Math.random()*0.4)+')'; cxW.fillRect(Math.random()*256, Math.random()*256, Math.random()*30+5, Math.random()*5+1);}
+  var tW = new THREE.CanvasTexture(cW); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.repeat.set(6,3);
+
+  var cB = document.createElement('canvas'); cB.width = 256; cB.height = 256; var cxB = cB.getContext('2d'); 
+  cxB.fillStyle = '#151515'; cxB.fillRect(0,0,256,256);
+  for(var i=0;i<600;i++){cxB.fillStyle='rgba('+(Math.random()*60)+','+(Math.random()*35)+','+(Math.random()*25)+','+(Math.random()*0.6)+')'; cxB.fillRect(Math.random()*256, Math.random()*256, Math.random()*8+1, Math.random()*8+1);}
+  for(var i=0;i<25;i++){cxB.fillStyle='rgba(120,50,25,'+(Math.random()*0.5)+')'; cxB.beginPath(); cxB.arc(Math.random()*256, Math.random()*256, Math.random()*25+5, 0, Math.PI*2); cxB.fill();}
+  cxB.strokeStyle='#000'; cxB.lineWidth=2;
+  for(var i=0;i<15;i++){cxB.beginPath(); cxB.moveTo(Math.random()*256, Math.random()*256); cxB.lineTo(Math.random()*256, Math.random()*256); cxB.stroke();}
   var tB = new THREE.CanvasTexture(cB); tB.wrapS=tB.wrapT=THREE.RepeatWrapping; tB.repeat.set(4,4);
-  var cWd = document.createElement('canvas'); cWd.width = 128; cWd.height = 128; var cxWd = cWd.getContext('2d'); cxWd.fillStyle = '#5d4037'; cxWd.fillRect(0,0,128,128); cxWd.fillStyle='#4e342e';
-  for(let i=0;i<40;i++){cxWd.fillRect(0,Math.random()*128,128,Math.random()*4);}
+
+  var cWd = document.createElement('canvas'); cWd.width = 256; cWd.height = 256; var cxWd = cWd.getContext('2d'); 
+  cxWd.fillStyle = '#2d1f15'; cxWd.fillRect(0,0,256,256);
+  for(var i=0;i<80;i++){cxWd.fillStyle='rgba('+(30+Math.random()*40)+','+(20+Math.random()*25)+','+(15+Math.random()*20)+','+(Math.random()*0.7)+')'; cxWd.fillRect(0,Math.random()*256,256,Math.random()*3+0.5);}
+  for(var i=0;i<10;i++){cxWd.strokeStyle='rgba(0,0,0,0.5)'; cxWd.lineWidth=1; cxWd.beginPath(); cxWd.moveTo(0, i*25); cxWd.lineTo(256, i*25); cxWd.stroke();}
+  for(var i=0;i<30;i++){cxWd.fillStyle='rgba(15,8,3,'+(Math.random()*0.5)+')'; cxWd.beginPath(); cxWd.arc(Math.random()*256, Math.random()*256, Math.random()*3+1, 0, Math.PI*2); cxWd.fill();}
   var tWd = new THREE.CanvasTexture(cWd); tWd.wrapS=tWd.wrapT=THREE.RepeatWrapping;
-  var cM = document.createElement('canvas'); cM.width = 128; cM.height = 128; var cxM = cM.getContext('2d'); cxM.fillStyle = '#666'; cxM.fillRect(0,0,128,128);
-  for(let i=0;i<50;i++){cxM.fillStyle=Math.random()>0.5?'#444':'#888'; cxM.fillRect(Math.random()*128,Math.random()*128,Math.random()*10,Math.random()*10);}
+
+  var cM = document.createElement('canvas'); cM.width = 256; cM.height = 256; var cxM = cM.getContext('2d'); 
+  cxM.fillStyle = '#252525'; cxM.fillRect(0,0,256,256);
+  for(var i=0;i<300;i++){cxM.fillStyle='rgba('+(Math.random()*70+30)+','+(Math.random()*40+15)+','+(Math.random()*20+10)+','+(Math.random()*0.5)+')'; cxM.fillRect(Math.random()*256, Math.random()*256, Math.random()*10+2, Math.random()*10+2);}
+  for(var i=0;i<40;i++){cxM.fillStyle='rgba(130,55,20,'+(Math.random()*0.4)+')'; cxM.beginPath(); cxM.arc(Math.random()*256, Math.random()*256, Math.random()*15+3, 0, Math.PI*2); cxM.fill();}
   var tM = new THREE.CanvasTexture(cM); tM.wrapS=tM.wrapT=THREE.RepeatWrapping;
-  var cC = document.createElement('canvas'); cC.width = 128; cC.height = 128; var cxC = cC.getContext('2d'); cxC.fillStyle = '#444'; cxC.fillRect(0,0,128,128);
-  for(let i=0;i<200;i++){cxC.fillStyle=Math.random()>0.5?'#333':'#555'; cxC.fillRect(Math.random()*128,Math.random()*128,2,2);}
+
+  var cC = document.createElement('canvas'); cC.width = 256; cC.height = 256; var cxC = cC.getContext('2d'); 
+  cxC.fillStyle = '#222'; cxC.fillRect(0,0,256,256);
+  for(var i=0;i<500;i++){cxC.fillStyle='rgba('+(Math.random()*50+20)+','+(Math.random()*50+20)+','+(Math.random()*50+20)+','+(Math.random()*0.4)+')'; cxC.fillRect(Math.random()*256, Math.random()*256, Math.random()*4+1, Math.random()*4+1);}
+  for(var i=0;i<10;i++){cxC.strokeStyle='rgba(0,0,0,0.4)'; cxC.lineWidth=1; cxC.beginPath(); cxC.moveTo(Math.random()*256, Math.random()*256); cxC.lineTo(Math.random()*256, Math.random()*256); cxC.stroke();}
   var tC = new THREE.CanvasTexture(cC); tC.wrapS=tC.wrapT=THREE.RepeatWrapping;
 
-  // МАТЕРИАЛЫ
-  var floorMat = new THREE.MeshStandardMaterial({map:tF, roughness:0.9}); var wallMat = new THREE.MeshStandardMaterial({map:tW, roughness:0.9});
-  var doorMat = new THREE.MeshStandardMaterial({color:0x2a1a1a, roughness:0.7}); var woodMat = new THREE.MeshStandardMaterial({map:tWd, roughness:0.8, color:0xcccccc});
-  var metalMat = new THREE.MeshStandardMaterial({map:tM, metalness:0.8, roughness:0.3}); var concreteMat = new THREE.MeshStandardMaterial({map:tC, roughness:0.95});
-  var scannerMat = new THREE.MeshStandardMaterial({color:0xffcc00, emissive:0x332200}); var factoryMat = new THREE.MeshStandardMaterial({map:tB, roughness:0.9});
+  var floorMat = new THREE.MeshStandardMaterial({map:tF, roughness:0.95}); 
+  var wallMat = new THREE.MeshStandardMaterial({map:tW, roughness:0.95});
+  var doorMat = new THREE.MeshStandardMaterial({color:0x2a1515, roughness:0.85}); 
+  var woodMat = new THREE.MeshStandardMaterial({map:tWd, roughness:0.85, color:0xaaaaaa});
+  var metalMat = new THREE.MeshStandardMaterial({map:tM, metalness:0.7, roughness:0.5}); 
+  var concreteMat = new THREE.MeshStandardMaterial({map:tC, roughness:0.95});
+  var scannerMat = new THREE.MeshStandardMaterial({color:0xffcc00, emissive:0x332200}); 
+  var factoryMat = new THREE.MeshStandardMaterial({map:tB, roughness:0.95, color:0x666666});
 
-  // ФАБРИКА И ТРУБЫ
-  var grass = new THREE.Mesh(new THREE.PlaneGeometry(150,150), new THREE.MeshStandardMaterial({color:0x0a1a0a})); grass.rotation.x=-Math.PI/2; grass.position.y=-0.1; scene.add(grass);
-  var road = new THREE.Mesh(new THREE.PlaneGeometry(8,100), new THREE.MeshStandardMaterial({color:0x151515})); road.rotation.x=-Math.PI/2; road.position.z=20; scene.add(road);
-  var fG = new THREE.Group(); fG.add(new THREE.Mesh(new THREE.BoxGeometry(40,25,30), factoryMat)); fG.children[0].position.set(0,12.5,-15);
+  var grass = new THREE.Mesh(new THREE.PlaneGeometry(150,150), new THREE.MeshStandardMaterial({color:0x0a150a})); grass.rotation.x=-Math.PI/2; grass.position.y=-0.1; scene.add(grass);
+  var road = new THREE.Mesh(new THREE.PlaneGeometry(8,100), new THREE.MeshStandardMaterial({color:0x111111})); road.rotation.x=-Math.PI/2; road.position.z=20; scene.add(road);
+  var fG = new THREE.Group(); 
+  fG.add(new THREE.Mesh(new THREE.BoxGeometry(40,25,30), factoryMat)); fG.children[0].position.set(0,12.5,-15);
   fG.add(new THREE.Mesh(new THREE.BoxGeometry(15,15,20), factoryMat)); fG.children[1].position.set(27,7.5,-10);
   fG.add(new THREE.Mesh(new THREE.BoxGeometry(12,18,15), factoryMat)); fG.children[2].position.set(-25,9,-8);
-  fG.add(new THREE.Mesh(new THREE.BoxGeometry(42,1,32), new THREE.MeshStandardMaterial({color:0x111}))); fG.children[3].position.set(0,25,-15); scene.add(fG);
+  fG.add(new THREE.Mesh(new THREE.BoxGeometry(42,1,32), new THREE.MeshStandardMaterial({color:0x0a0a0a}))); fG.children[3].position.set(0,25,-15); 
+  scene.add(fG);
 
-  // ФОНАРЬ
-  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,4), new THREE.MeshStandardMaterial({color:0x111})); pole.position.set(2,2,2); scene.add(pole);
-  var lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.3), new THREE.MeshStandardMaterial({color:0xffffaa, emissive:0xffaa00})); lampHead.position.set(2,4,2); scene.add(lampHead);
+  function makePipe(x,y,z,len,rot){
+    var p = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,len,8), metalMat);
+    p.position.set(x,y,z);
+    if(rot) p.rotation.z = rot;
+    scene.add(p);
+  }
+  makePipe(-15, 20, -10, 15, 0);
+  makePipe(15, 18, -12, 12, 0);
+  makePipe(-8, 22, -20, 10, Math.PI/2);
 
-  // ДВЕРЬ (С РУЧКОЙ)
-  var doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.4,4.4,0.1), new THREE.MeshStandardMaterial({color:0x111})); doorFrame.position.set(0,2.2,0.05); scene.add(doorFrame);
+  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,4), new THREE.MeshStandardMaterial({color:0x151515})); pole.position.set(2,2,2); scene.add(pole);
+  var lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.3), new THREE.MeshStandardMaterial({color:0xffffaa, emissive:0xffaa00, emissiveIntensity:0.9})); lampHead.position.set(2,4,2); scene.add(lampHead);
+
+  var doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.4,4.4,0.1), new THREE.MeshStandardMaterial({color:0x111111})); doorFrame.position.set(0,2.2,0.05); scene.add(doorFrame);
   var frontDoor = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), doorMat); frontDoor.position.set(0,2,0.1); scene.add(frontDoor);
-  var doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshStandardMaterial({color:0x888})); doorHandle.position.set(0.7,2,0.25); scene.add(doorHandle);
- // --- КОМНАТА 1 ---
+  var doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshStandardMaterial({color:0x666666, metalness:0.8})); doorHandle.position.set(0.7,2,0.25); scene.add(doorHandle);
+
+  // --- КОМНАТА 1 ---
   var floor1 = new THREE.Mesh(new THREE.PlaneGeometry(10, 40), floorMat); floor1.rotation.x = -Math.PI/2; floor1.position.z = -20; scene.add(floor1);
   var lWall1 = new THREE.Mesh(new THREE.PlaneGeometry(40,5), wallMat); lWall1.rotation.y = Math.PI/2; lWall1.position.set(-5,2.5,-20); scene.add(lWall1);
   var rWall1 = new THREE.Mesh(new THREE.PlaneGeometry(40,5), wallMat); rWall1.rotation.y = -Math.PI/2; rWall1.position.set(5,2.5,-20); scene.add(rWall1);
@@ -127,23 +191,36 @@
   var wall1b = new THREE.Mesh(new THREE.BoxGeometry(4,5,0.2), wallMat); wall1b.position.set(3,2.5,-40); scene.add(wall1b);
   var endDoor = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), doorMat); endDoor.position.set(0,2,-40); scene.add(endDoor);
   
-  // Сканер 1
   var scanner1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.6, 0.1), scannerMat); scanner1.position.set(2.5, 2.2, -39.8); scene.add(scanner1);
-  var sL1 = new THREE.PointLight(0xffcc00, 1, 3); sL1.position.set(2.5, 2.2, -39.5); scene.add(sL1);
+  var sL1 = new THREE.PointLight(0xffcc00, 1.5, 5); sL1.position.set(2.5, 2.2, -39.5); scene.add(sL1);
 
-  // Мебель 1
   var table1 = new THREE.Mesh(new THREE.BoxGeometry(2,0.1,1), woodMat); table1.position.set(-2,1.0,-25); scene.add(table1);
   [[-2.9,-24.6],[-1.1,-24.6],[-2.9,-25.4],[-1.1,-25.4]].forEach(p=>{var l=new THREE.Mesh(new THREE.BoxGeometry(0.1,1,0.1),woodMat); l.position.set(p[0],0.5,p[1]); scene.add(l);});
   var note1 = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.02,0.3), new THREE.MeshStandardMaterial({color:0xffff99,emissive:0x333300})); note1.position.set(-2,1.06,-25); scene.add(note1);
-  var ww = new THREE.Mesh(new THREE.BoxGeometry(4,3,0.2), new THREE.MeshStandardMaterial({color:0xdddddd})); ww.position.set(0,2.5,-34); scene.add(ww);
-  var cT = document.createElement('canvas'); cT.width=512; cT.height=128; var cxT=cT.getContext('2d'); cxT.fillStyle='#fff'; cxT.fillRect(0,0,512,128); cxT.fillStyle='#000'; cxT.font='bold 80px Arial'; cxT.textAlign='center'; cxT.fillText('WELCOME',256,90);
-  var tT = new THREE.CanvasTexture(cT); var tMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5,0.8), new THREE.MeshStandardMaterial({map:tT})); tMesh.position.set(0,3.5,-33.85); scene.add(tMesh);
+  var ww = new THREE.Mesh(new THREE.BoxGeometry(4,3,0.2), new THREE.MeshStandardMaterial({color:0x888888})); ww.position.set(0,2.5,-34); scene.add(ww);
+  var cT = document.createElement('canvas'); cT.width=512; cT.height=128; var cxT=cT.getContext('2d'); cxT.fillStyle='#333'; cxT.fillRect(0,0,512,128); cxT.fillStyle='#ffaa00'; cxT.font='bold 80px Arial'; cxT.textAlign='center'; cxT.fillText('WELCOME',256,90);
+  var tT = new THREE.CanvasTexture(cT); var tMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.5,0.8), new THREE.MeshStandardMaterial({map:tT, emissive:0x332200, emissiveIntensity:0.4})); tMesh.position.set(0,3.5,-33.85); scene.add(tMesh);
   var desk = new THREE.Mesh(new THREE.BoxGeometry(3,1.2,1), woodMat); desk.position.set(0,0.6,-32.5); scene.add(desk);
   var cS = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.1,0.8), woodMat); cS.position.set(0,0.6,-33.5); scene.add(cS);
   var cBk = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.1), woodMat); cBk.position.set(0,1.0,-33.9); scene.add(cBk);
   [[-0.35,-33.15],[-0.35,-33.85],[0.35,-33.15],[0.35,-33.85]].forEach(p=>{var l=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.6,0.1),woodMat); l.position.set(p[0],0.3,p[1]); scene.add(l);});
 
-  var fuseMat = new THREE.MeshStandardMaterial({color:0xffff00,emissive:0xffff00}); var fuses=[];
+  // --- ПЕРЧАТКА В КОМНАТЕ 1 ---
+  var pickupGlove = new THREE.Group();
+  var pgBody = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 0.2), gloveMat.clone());
+  pickupGlove.add(pgBody);
+  for(let i=0; i<4; i++) { 
+    var f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.06), gloveMat.clone()); 
+    f.position.set(-0.1 + i*0.065, 0.25, 0.05); 
+    pickupGlove.add(f); 
+  }
+  var pgThumb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.15, 0.06), gloveMat.clone()); 
+  pgThumb.position.set(0.17, 0.12, 0.05); pgThumb.rotation.z = -0.5; pickupGlove.add(pgThumb);
+  var gloveGlow = new THREE.PointLight(0xffcc00, 2.0, 6); gloveGlow.position.set(0, 0.3, 0); pickupGlove.add(gloveGlow);
+  pickupGlove.position.set(2.5, 0.5, -33);
+  scene.add(pickupGlove);
+
+  var fuseMat = new THREE.MeshStandardMaterial({color:0xffff00,emissive:0xffff00, emissiveIntensity:0.9}); var fuses=[];
   [[-3.5,-10],[3.5,-15],[-3.5,-30]].forEach(p=>{var f=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4),fuseMat); f.position.set(p[0],0.5,p[1]); scene.add(f); fuses.push(f);});
   var collected = 0;
 
@@ -156,7 +233,7 @@
   var w2b = new THREE.Mesh(new THREE.BoxGeometry(4,5,0.2), wallMat); w2b.position.set(3,2.5,-65); scene.add(w2b);
   var door2 = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), doorMat); door2.position.set(0,2,-65); scene.add(door2);
 
-  // --- КОМНАТА 3 (СТАНКИ) ---
+  // --- КОМНАТА 3 ---
   var floor3 = new THREE.Mesh(new THREE.PlaneGeometry(10,30), floorMat); floor3.rotation.x=-Math.PI/2; floor3.position.z=-80; scene.add(floor3);
   var lW3 = new THREE.Mesh(new THREE.PlaneGeometry(30,5), wallMat); lW3.rotation.y=Math.PI/2; lW3.position.set(-5,2.5,-80); scene.add(lW3);
   var rW3 = new THREE.Mesh(new THREE.PlaneGeometry(30,5), wallMat); rW3.rotation.y=-Math.PI/2; rW3.position.set(5,2.5,-80); scene.add(rW3);
@@ -164,18 +241,23 @@
   
   var mB = new THREE.Mesh(new THREE.BoxGeometry(2,1,1), metalMat); mB.position.set(0,0.5,-75); scene.add(mB);
   var mT = new THREE.Mesh(new THREE.BoxGeometry(1.5,1,0.5), metalMat); mT.position.set(0,1.5,-75); scene.add(mT);
-  function makeMachine(x,z){ var b=new THREE.Mesh(new THREE.BoxGeometry(1.5,1,1),metalMat); b.position.set(x,0.5,z); scene.add(b); var t=new THREE.Mesh(new THREE.BoxGeometry(1,0.8,0.5),metalMat); t.position.set(x,1.4,z); scene.add(t); var p=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,2.5,8),metalMat); p.position.set(x+0.5,2.5,z); scene.add(p); }
+  function makeMachine(x,z){ 
+    var b=new THREE.Mesh(new THREE.BoxGeometry(1.5,1,1),metalMat); b.position.set(x,0.5,z); scene.add(b); 
+    var t=new THREE.Mesh(new THREE.BoxGeometry(1,0.8,0.5),metalMat); t.position.set(x,1.4,z); scene.add(t); 
+    var p=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,2.5,8),metalMat); p.position.set(x+0.5,2.5,z); scene.add(p); 
+    var gear = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.08, 8, 12), metalMat); gear.position.set(x-0.4, 1.4, z+0.3); scene.add(gear);
+  }
   makeMachine(-3.5,-70); makeMachine(3.5,-70); makeMachine(-3.5,-90); makeMachine(3.5,-90);
 
   var sT = new THREE.Mesh(new THREE.BoxGeometry(1.5,0.1,1), metalMat); sT.position.set(-3,1.0,-85); scene.add(sT);
   [[-3.6,-84.6],[-2.4,-84.6],[-3.6,-85.4],[-2.4,-85.4]].forEach(p=>{var l=new THREE.Mesh(new THREE.BoxGeometry(0.1,1,0.1),metalMat); l.position.set(p[0],0.5,p[1]); scene.add(l);});
-  var toy = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3), new THREE.MeshStandardMaterial({color:0xff99cc})); toy.position.set(-3,1.2,-85); toy.visible=false; scene.add(toy);
+  var toy = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3), new THREE.MeshStandardMaterial({color:0xff99cc, emissive:0x331122})); toy.position.set(-3,1.2,-85); toy.visible=false; scene.add(toy);
   
   var w3a = new THREE.Mesh(new THREE.BoxGeometry(4,5,0.2), wallMat); w3a.position.set(-3,2.5,-95); scene.add(w3a);
   var w3b = new THREE.Mesh(new THREE.BoxGeometry(4,5,0.2), wallMat); w3b.position.set(3,2.5,-95); scene.add(w3b);
   var door3 = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), doorMat); door3.position.set(0,2,-95); scene.add(door3);
   var scanner3 = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.6,0.1), scannerMat); scanner3.position.set(-2.5,2.2,-94.8); scene.add(scanner3);
-  var sL3 = new THREE.PointLight(0xffcc00,1,3); sL3.position.set(-2.5,2.2,-94.5); scene.add(sL3);
+  var sL3 = new THREE.PointLight(0xffcc00,1.5,5); sL3.position.set(-2.5,2.2,-94.5); scene.add(sL3);
 
   // --- КОРИДОР И ОБРЫВ ---
   var hF = new THREE.Mesh(new THREE.PlaneGeometry(10,30), floorMat); hF.rotation.x=-Math.PI/2; hF.position.z=-110; scene.add(hF);
@@ -192,29 +274,46 @@
   var rW4 = new THREE.Mesh(new THREE.PlaneGeometry(35,5), wallMat); rW4.rotation.y=-Math.PI/2; rW4.position.set(5,2.5,-142.5); scene.add(rW4);
   var c4 = new THREE.Mesh(new THREE.PlaneGeometry(10,35), wallMat); c4.rotation.x=Math.PI/2; c4.position.y=5; c4.position.z=-142.5; scene.add(c4);
   var bW4 = new THREE.Mesh(new THREE.PlaneGeometry(10,5), wallMat); bW4.position.set(0,2.5,-160); scene.add(bW4);
-  var exitDoor = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), new THREE.MeshStandardMaterial({color:0x00aa00})); exitDoor.position.set(0,2,-159.8); scene.add(exitDoor);
+  var exitDoor = new THREE.Mesh(new THREE.BoxGeometry(2,4,0.2), new THREE.MeshStandardMaterial({color:0x00aa00, emissive:0x003300})); exitDoor.position.set(0,2,-159.8); scene.add(exitDoor);
 
-  // --- МОРОЖЕНОСЧИК (С АНИМАЦИЕЙ) ---
-  var monster = new THREE.Group(); var iceMat = new THREE.MeshStandardMaterial({color:0xffccaa, roughness:0.4}); var coneMat = new THREE.MeshStandardMaterial({color:0xd2a679, roughness:0.9}); var bloodMat = new THREE.MeshStandardMaterial({color:0xcc0000, roughness:0.6}); var teethMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.2}); var buttonMat = new THREE.MeshStandardMaterial({color:0x111111, roughness:0.3});
+  // --- МОРОЖЕНОСЧИК ---
+  var monster = new THREE.Group(); 
+  var iceMat = new THREE.MeshStandardMaterial({color:0xffccaa, roughness:0.4}); 
+  var coneMat = new THREE.MeshStandardMaterial({color:0xd2a679, roughness:0.9}); 
+  var bloodMat = new THREE.MeshStandardMaterial({color:0xcc0000, roughness:0.6, emissive:0x330000}); 
+  var teethMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.2}); 
+  var buttonMat = new THREE.MeshStandardMaterial({color:0x000000, roughness:0.3, emissive:0x110000});
   
-  var monsterLegL, monsterLegR, monsterArmL, monsterArmR;
+  var monsterBody = new THREE.Group();
+  var monsterLegL, monsterLegR, monsterArmL, monsterArmR, monsterHead, monsterEyeL, monsterEyeR;
+  
   monsterLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,1.2,8), iceMat); monsterLegL.position.set(-0.4,0.6,0); monster.add(monsterLegL);
   monsterLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,1.2,8), iceMat); monsterLegR.position.set(0.4,0.6,0); monster.add(monsterLegR);
-  var bC = new THREE.Mesh(new THREE.ConeGeometry(0.7,2,8), coneMat); bC.position.y=2.0; bC.rotation.x=Math.PI; monster.add(bC);
-  var hS = new THREE.Mesh(new THREE.SphereGeometry(0.8,16,16,0,Math.PI*2,0,Math.PI/2), iceMat); hS.position.y=3.1; monster.add(hS);
-  var eG = new THREE.CylinderGeometry(0.15,0.15,0.05,12); var eL = new THREE.Mesh(eG,buttonMat); eL.position.set(-0.3,3.3,0.75); eL.rotation.x=Math.PI/2; monster.add(eL);
-  var eR = new THREE.Mesh(eG,buttonMat); eR.position.set(0.3,3.3,0.75); eR.rotation.x=Math.PI/2; monster.add(eR);
-  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.2,0.1), bloodMat); mouth.position.set(0,2.9,0.75); monster.add(mouth);
-  for(var i=-2;i<=2;i++){var t=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.15,4),teethMat); t.position.set(i*0.12,2.95,0.78); t.rotation.x=Math.PI; monster.add(t);}
-  monsterArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,1.5,8), iceMat); monsterArmL.position.set(-0.8,2.2,0.5); monsterArmL.rotation.x=Math.PI/3; monsterArmL.rotation.z=Math.PI/6; monster.add(monsterArmL);
-  monsterArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,1.5,8), iceMat); monsterArmR.position.set(0.8,2.2,0.5); monsterArmR.rotation.x=Math.PI/3; monsterArmR.rotation.z=-Math.PI/6; monster.add(monsterArmR);
-  var hL = new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8), iceMat); hL.position.set(-1.2,2.6,1.2); monster.add(hL);
-  var hR = new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8), iceMat); hR.position.set(1.2,2.6,1.2); monster.add(hR);
   
+  monsterBody.position.y = 0;
+  var bC = new THREE.Mesh(new THREE.ConeGeometry(0.7,2,8), coneMat); bC.position.y=2.0; bC.rotation.x=Math.PI; monsterBody.add(bC);
+  var hS = new THREE.Mesh(new THREE.SphereGeometry(0.8,16,16,0,Math.PI*2,0,Math.PI/2), iceMat); hS.position.y=3.1; monsterBody.add(hS);
+  
+  monsterHead = new THREE.Group();
+  monsterHead.position.y = 3.1;
+  var eG = new THREE.CylinderGeometry(0.15,0.15,0.05,12); 
+  monsterEyeL = new THREE.Mesh(eG,buttonMat); monsterEyeL.position.set(-0.3,0.2,0.75); monsterEyeL.rotation.x=Math.PI/2; monsterHead.add(monsterEyeL);
+  monsterEyeR = new THREE.Mesh(eG,buttonMat); monsterEyeR.position.set(0.3,0.2,0.75); monsterEyeR.rotation.x=Math.PI/2; monsterHead.add(monsterEyeR);
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.2,0.1), bloodMat); mouth.position.set(0,-0.2,0.75); monsterHead.add(mouth);
+  for(var i=-2;i<=2;i++){var t=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.15,4),teethMat); t.position.set(i*0.12,-0.15,0.78); t.rotation.x=Math.PI; monsterHead.add(t);}
+  monsterBody.add(monsterHead);
+  
+  monsterArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,1.5,8), iceMat); monsterArmL.position.set(-0.8,2.2,0.5); monsterArmL.rotation.x=Math.PI/3; monsterArmL.rotation.z=Math.PI/6; monsterBody.add(monsterArmL);
+  monsterArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,1.5,8), iceMat); monsterArmR.position.set(0.8,2.2,0.5); monsterArmR.rotation.x=Math.PI/3; monsterArmR.rotation.z=-Math.PI/6; monsterBody.add(monsterArmR);
+  var hL = new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8), iceMat); hL.position.set(-1.2,2.6,1.2); monsterBody.add(hL);
+  var hR = new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8), iceMat); hR.position.set(1.2,2.6,1.2); monsterBody.add(hR);
+  
+  monster.add(monsterBody);
   monster.position.set(0,0,-75); monster.visible=false; scene.add(monster);
   var statue = monster.clone(); statue.position.set(0,0,-50); statue.visible=true; scene.add(statue);
 
-  // КЛЮЧ
+  var monsterGlow = new THREE.PointLight(0xff0000, 2.0, 10); monsterGlow.position.set(0, 3.3, 0.8); monster.add(monsterGlow);
+
   var key = new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.5), new THREE.MeshStandardMaterial({color:0xffd700, emissive:0x333300})); key.position.set(3.5,1.2,-62); scene.add(key);
   var keyTaken = false;
   function crate(x,y,z,s){var b=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),woodMat); b.position.set(x,y+(s/2),z); scene.add(b);}
@@ -226,7 +325,7 @@
   // --- ЛОГИКА ---
   var mF=false, mB=false, mL=false, mR=false, isRun=false; var speed=3, runSpeed=6, inside=false, won=false, cameraSens=0.005, mActive=false; var paused=false, noteRead=false, doorOpen=false; var room=1, toyCreated=false, toyScanned=false, isSpectator=false, hallDoorOpen=false; var scanner1Active=false, scanner3Active=false;
 
-  document.getElementById('startBtn').onclick = function() { isSpectator=false; document.getElementById('menu').classList.add('hidden'); document.getElementById('hud').style.display='block'; document.getElementById('task').style.display='block'; document.getElementById('pauseBtn').style.display='block'; document.getElementById('joy').style.display='block'; document.getElementById('look').style.display='block'; document.getElementById('runBtn').style.display='flex'; animate(); };
+  document.getElementById('startBtn').onclick = function() { isSpectator=false; document.getElementById('menu').classList.add('hidden'); document.getElementById('hud').style.display='block'; document.getElementById('task').style.display='block'; document.getElementById('pauseBtn').style.display='block'; document.getElementById('joy').style.display='block'; document.getElementById('look').style.display='block'; document.getElementById('runBtn').style.display='flex'; document.getElementById('vignette').style.display='block'; animate(); };
   document.getElementById('camBtn').onclick = function() { isSpectator=true; document.getElementById('menu').classList.add('hidden'); document.getElementById('hud').style.display='none'; document.getElementById('task').style.display='none'; document.getElementById('pauseBtn').style.display='block'; document.getElementById('joy').style.display='block'; document.getElementById('look').style.display='block'; document.getElementById('runBtn').style.display='flex'; camera.position.set(0,3,-40); animate(); };
   document.getElementById('pauseBtn').onclick = function() { paused=true; document.getElementById('pauseScreen').classList.remove('hidden'); };
   document.getElementById('resumeBtn').onclick = function() { paused=false; document.getElementById('pauseScreen').classList.add('hidden'); };
@@ -243,27 +342,68 @@
   var actBtn = document.getElementById('actBtn');
   actBtn.onclick = function() {
     if(isSpectator) return;
-    if(!inside && camera.position.z>-2 && camera.position.z<4) { inside=true; camera.position.set(0,1.6,-2); actBtn.style.display='none'; document.getElementById('task').innerText="Найди предохранители (0/3)"; }
+    if(inside && !gloveTaken && room===1 && Math.hypot(camera.position.x-2.5,camera.position.z+33)<2.5) { 
+      gloveTaken=true; 
+      pickupGlove.visible=false; 
+      gloveGroup.visible=true;
+      document.getElementById('task').innerText="Перчатка надета! Найди предохранители (0/3)"; 
+      actBtn.style.display='none';
+    }
+    else if(!inside && camera.position.z>-2 && camera.position.z<4) { inside=true; camera.position.set(0,1.6,-2); actBtn.style.display='none'; document.getElementById('task').innerText="Найди перчатку"; }
     else if(inside && !noteRead && Math.hypot(camera.position.x+2,camera.position.z+25)<3) { document.getElementById('modal').style.display='flex'; noteRead=true; actBtn.style.display='none'; }
-    else if(inside && collected===3 && !scanner1Active && Math.hypot(camera.position.x-2.5,camera.position.z+39.8)<2.5) { scanner1Active=true; gloveExt=true; document.getElementById('task').innerText="Дверь открыта!"; setTimeout(()=>{ endDoor.visible=false; camera.position.set(0,1.6,-42); room=2; document.getElementById('task').innerText="Найди ключ в комнате"; gloveExt=false; },800); }
+    else if(inside && gloveTaken && collected===3 && !scanner1Active && Math.hypot(camera.position.x-2.5,camera.position.z+39.8)<2.5) { scanner1Active=true; gloveExt=true; document.getElementById('task').innerText="Дверь открыта!"; setTimeout(()=>{ endDoor.visible=false; camera.position.set(0,1.6,-42); room=2; document.getElementById('task').innerText="Найди ключ в комнате"; gloveExt=false; },800); }
     else if(room===2 && !keyTaken && Math.hypot(camera.position.x-3.5,camera.position.z+62)<2.5) { keyTaken=true; key.visible=false; document.getElementById('task').innerText="Иди в комнату с фабрикой"; door2.visible=false; }
     else if(room===2 && keyTaken && camera.position.z<-63) { room=3; camera.position.set(0,1.6,-67); document.getElementById('task').innerText="Создай игрушку на станке"; }
     else if(room===3 && !toyCreated && Math.hypot(camera.position.x,camera.position.z+75)<2.5) { toyCreated=true; toy.visible=true; document.getElementById('task').innerText="Иди к сканеру слева от двери"; }
-    else if(room===3 && toyCreated && !scanner3Active && Math.hypot(camera.position.x+2.5,camera.position.z+94.8)<2.5) { scanner3Active=true; gloveExt=true; document.getElementById('task').innerText="Дверь открыта!"; setTimeout(()=>{ door3.visible=false; room=4; camera.position.set(0,1.6,-102); document.getElementById('task').innerText="Дойди до конца коридора"; gloveExt=false; monster.position.set(0, 0, -80); mActive=true; monster.visible=true; },800); }
+    else if(room===3 && toyCreated && !scanner3Active && Math.hypot(camera.position.x+2.5,camera.position.z+94.8)<2.5) { scanner3Active=true; gloveExt=true; document.getElementById('task').innerText="Дверь открыта!"; setTimeout(()=>{ door3.visible=false; room=4; camera.position.set(0,1.6,-102); document.getElementById('task').innerText="Замани Мороженосчика в обрыв!"; gloveExt=false; monster.position.set(0, 0, -80); mActive=true; monster.visible=true; },800); }
     else if(room===4 && !hallDoorOpen && camera.position.z<-120) { hallDoorOpen=true; door4.visible=false; w4.visible=false; camera.position.set(0,1.6,-130); room=5; document.getElementById('task').innerText="Замани Мороженосчика в обрыв!"; }
   };
   document.getElementById('closeMod').onclick = function() { document.getElementById('modal').style.display='none'; };
 
   var clock = new THREE.Clock();
+  var dangerOverlay = document.getElementById('dangerOverlay');
+  var flickerTime = 0;
+
   function animate() {
     if(won) return; requestAnimationFrame(animate); if(paused) return;
-    var delta = clock.getDelta(); var sp = isRun ? runSpeed : speed; var dir = new THREE.Vector3(); camera.getWorldDirection(dir); var right = new THREE.Vector3(); right.crossVectors(camera.up,dir).normalize();
+    var delta = clock.getDelta(); 
+    var now = Date.now();
+    var sp = isRun ? runSpeed : speed; 
+    var dir = new THREE.Vector3(); camera.getWorldDirection(dir); 
+    var right = new THREE.Vector3(); right.crossVectors(camera.up,dir).normalize();
     var oldX=camera.position.x; var oldZ=camera.position.z;
-    if(mF){camera.position.x+=dir.x*sp*delta; camera.position.z+=dir.z*sp*delta;} if(mB){camera.position.x-=dir.x*sp*delta; camera.position.z-=dir.z*sp*delta;} if(mL){camera.position.x-=right.x*sp*delta; camera.position.z-=right.z*sp*delta;} if(mR){camera.position.x+=right.x*sp*delta; camera.position.z+=right.z*sp*delta;}
-    if(isSpectator) { if(flyUp) camera.position.y+=sp*delta*2; if(flyDown) camera.position.y-=sp*delta*2; if(camera.position.y<0.5)camera.position.y=0.5; if(camera.position.y>15)camera.position.y=15; }
+    if(mF){camera.position.x+=dir.x*sp*delta; camera.position.z+=dir.z*sp*delta;} 
+    if(mB){camera.position.x-=dir.x*sp*delta; camera.position.z-=dir.z*sp*delta;} 
+    if(mL){camera.position.x-=right.x*sp*delta; camera.position.z-=right.z*sp*delta;} 
+    if(mR){camera.position.x+=right.x*sp*delta; camera.position.z+=right.z*sp*delta;}
+    if(isSpectator) { if(camera.position.y<0.5)camera.position.y=0.5; if(camera.position.y>15)camera.position.y=15; }
+
+    // Лёгкое мерцание света
+    flickerTime += delta;
+    light1.intensity = 1.5 + Math.sin(flickerTime*3)*0.1;
+    light2.intensity = 1.8 + Math.sin(flickerTime*5)*0.15;
+    lampLight.intensity = 2.0 + Math.sin(flickerTime*2)*0.08;
+
+    // Анимация перчатки
+    if(pickupGlove.visible){
+      pickupGlove.rotation.y += delta * 1.5;
+      pickupGlove.position.y = 0.5 + Math.sin(now*0.003) * 0.15;
+      if(gloveGlow) gloveGlow.intensity = 2.0 + Math.sin(now*0.005) * 0.5;
+    }
 
     var tP = gloveExt ? 1.0 : 0.0; gloveAnim += (tP-gloveAnim)*0.1;
-    if(gloveAnim>0.01) { var hX=-0.4,hY=-0.2,hZ=-0.6; var eX=0.0,eY=-0.2,eZ=-0.6; gloveGroup.position.x=hX+(eX-hX)*gloveAnim; gloveGroup.position.y=hY+(eY-hY)*gloveAnim; gloveGroup.position.z=hZ+(eZ-hZ)*gloveAnim; gloveGroup.rotation.y=0.3-(0.3*gloveAnim); if(gloveAnim<0.1 && (mF||mB||mL||mR)){ gloveGroup.position.y+=Math.sin(Date.now()*0.01)*0.02; gloveGroup.position.x+=Math.cos(Date.now()*0.01)*0.01; } }
+    if(gloveTaken && gloveAnim>0.01) { 
+      var hX=-0.25,hY=-0.35,hZ=-0.45; 
+      var eX=0.0,eY=-0.35,eZ=-0.45; 
+      gloveGroup.position.x=hX+(eX-hX)*gloveAnim; 
+      gloveGroup.position.y=hY+(eY-hY)*gloveAnim; 
+      gloveGroup.position.z=hZ+(eZ-hZ)*gloveAnim; 
+      gloveGroup.rotation.y=0.3-(0.3*gloveAnim); 
+      if(gloveAnim<0.1 && (mF||mB||mL||mR)){ 
+        gloveGroup.position.y+=Math.sin(now*0.01)*0.015; 
+        gloveGroup.position.x+=Math.cos(now*0.01)*0.008; 
+      } 
+    }
 
     if(!isSpectator){
       if(camera.position.z>15 || camera.position.z<-159) camera.position.z=oldZ;
@@ -278,8 +418,9 @@
 
     if(!isSpectator){
       if(!inside && camera.position.z<4 && camera.position.z>-2) { actBtn.innerText="🚪 ВОЙТИ"; actBtn.style.display='block'; }
+      else if(inside && !gloveTaken && room===1 && Math.hypot(camera.position.x-2.5,camera.position.z+33)<2.5) { actBtn.innerText="🧤 ВЗЯТЬ ПЕРЧАТКУ"; actBtn.style.display='block'; }
       else if(inside && !noteRead && Math.hypot(camera.position.x+2,camera.position.z+25)<3) { actBtn.innerText="📜 ПРОЧИТАТЬ"; actBtn.style.display='block'; }
-      else if(inside && collected===3 && !scanner1Active && Math.hypot(camera.position.x-2.5,camera.position.z+39.8)<2.5) { actBtn.innerText="🖐 АКТИВИРОВАТЬ"; actBtn.style.display='block'; }
+      else if(inside && gloveTaken && collected===3 && !scanner1Active && Math.hypot(camera.position.x-2.5,camera.position.z+39.8)<2.5) { actBtn.innerText="🖐 АКТИВИРОВАТЬ"; actBtn.style.display='block'; }
       else if(room===2 && !keyTaken && Math.hypot(camera.position.x-3.5,camera.position.z+62)<2.5) { actBtn.innerText="🔑 ВЗЯТЬ КЛЮЧ"; actBtn.style.display='block'; }
       else if(room===2 && keyTaken && camera.position.z<-62) { actBtn.innerText="🚪 ВОЙТИ"; actBtn.style.display='block'; }
       else if(room===3 && !toyCreated && Math.hypot(camera.position.x,camera.position.z+75)<2.5) { actBtn.innerText="⚙ СОЗДАТЬ ИГРУШКУ"; actBtn.style.display='block'; }
@@ -288,33 +429,103 @@
       else { actBtn.style.display='none'; }
     } else { actBtn.style.display='none'; }
 
-    if(!isSpectator && inside && room===1 && collected<3) { for(var i=fuses.length-1;i>=0;i--){ var f=fuses[i]; if(Math.hypot(camera.position.x-f.position.x,camera.position.z-f.position.z)<1.5){ scene.remove(f); fuses.splice(i,1); collected++; document.getElementById('task').innerText="Предохранители: "+collected+"/3"; } } }
+    if(!isSpectator && inside && room===1 && gloveTaken && collected<3) { for(var i=fuses.length-1;i>=0;i--){ var f=fuses[i]; if(Math.hypot(camera.position.x-f.position.x,camera.position.z-f.position.z)<1.5){ scene.remove(f); fuses.splice(i,1); collected++; document.getElementById('task').innerText="Предохранители: "+collected+"/3"; } } }
 
     if(!isSpectator && room===5 && camera.position.z<-158) { won=true; document.getElementById('win').style.display='flex'; }
 
+    // --- МОРОЖЕНОСЧИК ---
     if(!isSpectator && mActive && monster.visible){
       if(room===4 && monster.position.z===-75) monster.position.z=-100;
-      var mD = new THREE.Vector3(camera.position.x-monster.position.x,0,camera.position.z-monster.position.z).normalize(); 
-      var mS=2.8*delta; 
-      monster.position.x+=mD.x*mS; monster.position.z+=mD.z*mS;
-      if(monster.position.x>4) monster.position.x=4; if(monster.position.x<-4) monster.position.x=-4;
       
-      if (monsterLegL && monsterLegR) {
-          var walkTime = Date.now() * 0.01;
-          monsterLegL.position.z = Math.sin(walkTime) * 0.3;
-          monsterLegR.position.z = -Math.sin(walkTime) * 0.3;
-          if (monsterArmL && monsterArmR) {
-              monsterArmL.rotation.x = Math.PI/3 + Math.sin(walkTime) * 0.2;
-              monsterArmR.rotation.x = Math.PI/3 - Math.sin(walkTime) * 0.2;
-          }
+      var dx = camera.position.x - monster.position.x;
+      var dz = camera.position.z - monster.position.z;
+      var distToPlayer = Math.sqrt(dx*dx + dz*dz);
+      var mD = new THREE.Vector3(dx, 0, dz).normalize(); 
+      
+      var baseSpeed = 3.5;
+      var chaseSpeed = 5.5;
+      var rageSpeed = 7.5;
+      var mS;
+      if(distToPlayer < 5) mS = rageSpeed * delta;
+      else if(distToPlayer < 15) mS = chaseSpeed * delta;
+      else mS = baseSpeed * delta;
+      
+      monster.position.x += mD.x * mS; 
+      monster.position.z += mD.z * mS;
+      if(monster.position.x>4) monster.position.x=4; 
+      if(monster.position.x<-4) monster.position.x=-4;
+      
+      if(distToPlayer < 10){
+        var danger = Math.max(0, 1 - distToPlayer/10);
+        dangerOverlay.style.opacity = danger * 0.8;
+      } else {
+        dangerOverlay.style.opacity = 0;
       }
       
-      monster.lookAt(camera.position.x,0,camera.position.z);
-      if(monster.position.z<-137 && monster.position.z>-147){ if(monster.position.x<-1.5||monster.position.x>1.5){ monster.visible=false; mActive=false; document.getElementById('task').innerText="Мороженосчик упал! Бегите к выходу!"; alert("Вы сбросили Мороженосчика в обрыв!"); } }
-      if(Math.hypot(camera.position.x-monster.position.x,camera.position.z-monster.position.z)<1.5){ alert("Вас поймал Мороженосчик!"); location.reload(); }
+      var walkSpeed = 0.015 + (mS/delta) * 0.002;
+      var walkTime = now * walkSpeed;
+      
+      monsterBody.position.y = Math.sin(walkTime*2) * 0.08;
+      monsterBody.rotation.z = Math.sin(walkTime) * 0.05;
+      monsterBody.rotation.x = Math.sin(walkTime*0.5) * 0.03;
+      
+      if (monsterLegL && monsterLegR) {
+          monsterLegL.rotation.x = Math.sin(walkTime) * 0.6;
+          monsterLegR.rotation.x = -Math.sin(walkTime) * 0.6;
+          monsterLegL.position.y = 0.6 + Math.abs(Math.sin(walkTime)) * 0.1;
+          monsterLegR.position.y = 0.6 + Math.abs(Math.cos(walkTime)) * 0.1;
+      }
+      
+      if (monsterArmL && monsterArmR) {
+          monsterArmL.rotation.x = Math.PI/3 + Math.sin(walkTime) * 0.5;
+          monsterArmR.rotation.x = Math.PI/3 - Math.sin(walkTime) * 0.5;
+          monsterArmL.rotation.z = Math.PI/6 + Math.cos(walkTime*0.5) * 0.15;
+          monsterArmR.rotation.z = -Math.PI/6 - Math.cos(walkTime*0.5) * 0.15;
+      }
+      
+      if(monsterHead){
+        monsterHead.rotation.y = Math.sin(walkTime*1.5) * 0.2;
+        monsterHead.rotation.x = Math.sin(walkTime*2) * 0.1 - 0.1;
+        monsterHead.rotation.z = Math.sin(walkTime*0.8) * 0.1;
+      }
+      
+      if(monsterEyeL && monsterEyeR){
+        var pulse = 0.15 + Math.sin(now*0.01) * 0.02;
+        monsterEyeL.scale.set(1+pulse, 1+pulse, 1);
+        monsterEyeR.scale.set(1+pulse, 1+pulse, 1);
+      }
+      
+      if(monsterGlow){
+        monsterGlow.intensity = 2.0 + Math.sin(now*0.008) * 0.5 + (distToPlayer < 8 ? 1 : 0);
+      }
+      
+      monster.lookAt(camera.position.x, monster.position.y, camera.position.z);
+      
+      if(monster.position.z<-137 && monster.position.z>-147){ 
+        if(monster.position.x<-1.5||monster.position.x>1.5){ 
+          monster.visible=false; mActive=false; 
+          dangerOverlay.style.opacity = 0;
+          document.getElementById('task').innerText="Мороженосчик упал! Бегите к выходу!"; 
+          alert("Вы сбросили Мороженосчика в обрыв!"); 
+        } 
+      }
+      if(distToPlayer < 1.2){ 
+        dangerOverlay.style.opacity = 0;
+        alert("Вас поймал Мороженосчик!"); 
+        location.reload(); 
+      }
+    } else {
+      dangerOverlay.style.opacity = 0;
     }
+    
     renderer.render(scene, camera);
   }
+  
+  window.addEventListener('resize', function(){
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 </script>
 </body>
 </html>
